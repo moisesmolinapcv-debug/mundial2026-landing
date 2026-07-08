@@ -1,0 +1,448 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <script>
+    // Global error handler to catch and display silent script errors visually
+    window.addEventListener('error', function(e) {
+      var errorDiv = document.getElementById('debug-error-banner');
+      if (!errorDiv) {
+        errorDiv = document.createElement('div');
+        errorDiv.id = 'debug-error-banner';
+        errorDiv.style.cssText = 'position:fixed;top:0;left:0;width:100%;background:#E31E24;color:white;padding:15px;z-index:999999;font-family:monospace;font-size:12px;box-shadow:0 4px 10px rgba(0,0,0,0.5);white-space:pre-wrap;word-break:break-all;';
+        document.body.appendChild(errorDiv);
+      }
+      errorDiv.textContent = '⛔ [ERROR JAVASCRIPT]:\n' + e.message + '\nEn: ' + e.filename + ':' + e.lineno + ':' + e.colno + '\n\nDetalle: ' + (e.error ? e.error.stack : 'Sin stack trace');
+    });
+  </script>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Admin Panel — Mundial 2026 Knockout</title>
+  <link rel="shortcut icon" href="PARLEY LOGO ISO.png" type="image/png">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+  <style>
+    @import url('https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@400;600;700&family=Bebas+Neue&family=Inter:wght@300;400;500;600&display=swap');
+
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    :root {
+      --black: #030305;
+      --dark-bg: #08080d;
+      --dark-card: #0e0e18;
+      --dark-card-hover: #141424;
+      --border: rgba(255, 255, 255, 0.05);
+      --red: #E31E24;
+      --red-dark: #A81418;
+      --gold: #FFD700;
+      --gold-dark: #C9A000;
+      --green: #00e676;
+      --white: #FFFFFF;
+      --gray-light: rgba(255, 255, 255, 0.7);
+      --gray-muted: rgba(255, 255, 255, 0.4);
+      --font-bebas: 'Bebas Neue', sans-serif;
+      --font-barlow: 'Barlow Condensed', sans-serif;
+      --font-inter: 'Inter', sans-serif;
+    }
+
+    body {
+      background: var(--dark-bg);
+      color: var(--white);
+      font-family: var(--font-inter);
+      min-height: 100vh;
+    }
+
+    /* ── LOGIN SCREEN ── */
+    #login-screen {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      min-height: 100vh;
+      gap: 24px;
+    }
+    #login-screen img { width: 80px; }
+    #login-screen h1 {
+      font-family: var(--font-bebas);
+      font-size: 2rem;
+      letter-spacing: 2px;
+      color: var(--gold);
+    }
+    #login-screen .login-box {
+      background: var(--dark-card);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 32px;
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+      width: 360px;
+      max-width: 90vw;
+    }
+    #login-screen input {
+      background: var(--black);
+      border: 1px solid rgba(255,255,255,0.1);
+      border-radius: 8px;
+      padding: 12px 16px;
+      color: var(--white);
+      font-size: 14px;
+      font-family: var(--font-inter);
+      outline: none;
+    }
+    #login-screen input:focus { border-color: var(--gold); }
+    #login-screen button {
+      background: var(--red);
+      color: var(--white);
+      border: none;
+      border-radius: 8px;
+      padding: 12px;
+      font-family: var(--font-barlow);
+      font-weight: 700;
+      font-size: 16px;
+      cursor: pointer;
+      letter-spacing: 1px;
+      text-transform: uppercase;
+      transition: background 0.2s;
+    }
+    #login-screen button:hover { background: var(--red-dark); }
+    #login-error {
+      color: var(--red);
+      font-size: 13px;
+      text-align: center;
+      display: none;
+    }
+
+    /* ── ADMIN PANEL ── */
+    #admin-panel { display: none; }
+
+    .admin-header {
+      background: var(--black);
+      border-bottom: 1px solid var(--border);
+      padding: 16px 24px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      position: sticky;
+      top: 0;
+      z-index: 100;
+    }
+    .admin-header .left {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+    .admin-header img { height: 32px; }
+    .admin-header h1 {
+      font-family: var(--font-bebas);
+      font-size: 1.4rem;
+      letter-spacing: 2px;
+      color: var(--gold);
+    }
+    .admin-header .actions { display: flex; gap: 10px; }
+
+    .btn {
+      border: none;
+      border-radius: 8px;
+      padding: 8px 16px;
+      font-family: var(--font-barlow);
+      font-weight: 600;
+      font-size: 14px;
+      cursor: pointer;
+      letter-spacing: 0.5px;
+      text-transform: uppercase;
+      transition: all 0.2s;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+    .btn-red { background: var(--red); color: var(--white); }
+    .btn-red:hover { background: var(--red-dark); }
+    .btn-gold { background: var(--gold); color: var(--black); }
+    .btn-gold:hover { background: var(--gold-dark); }
+    .btn-outline {
+      background: transparent;
+      color: var(--gray-light);
+      border: 1px solid rgba(255,255,255,0.15);
+    }
+    .btn-outline:hover {
+      border-color: var(--red);
+      color: var(--white);
+    }
+    .btn-sm { padding: 6px 12px; font-size: 12px; }
+
+    .admin-body {
+      max-width: 900px;
+      margin: 0 auto;
+      padding: 24px 16px 80px;
+    }
+
+    /* ── ROUND GROUP ── */
+    .round-group {
+      margin-bottom: 32px;
+    }
+    .round-title {
+      font-family: var(--font-bebas);
+      font-size: 1.6rem;
+      letter-spacing: 2px;
+      color: var(--gold);
+      border-bottom: 2px solid rgba(255,215,0,0.2);
+      padding-bottom: 8px;
+      margin-bottom: 16px;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+    .round-title .count {
+      font-family: var(--font-inter);
+      font-size: 12px;
+      font-weight: 400;
+      color: var(--gray-muted);
+      letter-spacing: 0;
+    }
+
+    /* ── MATCH CARD ── */
+    .match-card {
+      background: var(--dark-card);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 16px 20px;
+      margin-bottom: 12px;
+      transition: border-color 0.2s;
+    }
+    .match-card:hover { border-color: rgba(255,255,255,0.1); }
+    .match-card.status-live { border-left: 3px solid var(--green); }
+    .match-card.status-finished { border-left: 3px solid var(--gray-muted); opacity: 0.75; }
+    .match-card.status-finished:hover { opacity: 1; }
+
+    .match-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 12px;
+    }
+    .match-no {
+      font-family: var(--font-barlow);
+      font-weight: 700;
+      font-size: 13px;
+      color: var(--gray-muted);
+    }
+    .match-meta {
+      font-size: 11px;
+      color: var(--gray-muted);
+      font-family: var(--font-inter);
+    }
+
+    .badge {
+      display: inline-block;
+      padding: 2px 8px;
+      border-radius: 4px;
+      font-family: var(--font-barlow);
+      font-weight: 600;
+      font-size: 11px;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+    }
+    .badge-scheduled { background: rgba(255,255,255,0.08); color: var(--gray-light); }
+    .badge-live { background: rgba(0,230,118,0.15); color: var(--green); animation: pulse-live 1.5s infinite; }
+    .badge-finished { background: rgba(255,215,0,0.12); color: var(--gold); }
+
+    @keyframes pulse-live {
+      0%, 100% { opacity: 1; }
+      50% { opacity: 0.6; }
+    }
+
+    .teams-row {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+    .team-side {
+      flex: 1;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+    .team-side.right { flex-direction: row-reverse; text-align: right; }
+    .team-side img {
+      width: 32px;
+      height: 22px;
+      object-fit: cover;
+      border-radius: 3px;
+      border: 1px solid rgba(255,255,255,0.1);
+    }
+    .team-name {
+      font-family: var(--font-barlow);
+      font-weight: 600;
+      font-size: 15px;
+      color: var(--white);
+      flex: 1;
+      min-width: 0;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .team-name.tbd { color: var(--gray-muted); font-style: italic; }
+
+    .score-input {
+      width: 48px;
+      height: 40px;
+      background: var(--black);
+      border: 1px solid rgba(255,255,255,0.12);
+      border-radius: 8px;
+      color: var(--white);
+      font-family: var(--font-bebas);
+      font-size: 22px;
+      text-align: center;
+      outline: none;
+      transition: border-color 0.2s;
+    }
+    .score-input:focus { border-color: var(--gold); }
+
+    .vs-divider {
+      font-family: var(--font-bebas);
+      font-size: 16px;
+      color: var(--gray-muted);
+      min-width: 30px;
+      text-align: center;
+    }
+
+    .match-actions {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-top: 12px;
+      padding-top: 12px;
+      border-top: 1px solid var(--border);
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .status-select {
+      background: var(--black);
+      border: 1px solid rgba(255,255,255,0.12);
+      border-radius: 6px;
+      color: var(--white);
+      font-family: var(--font-inter);
+      font-size: 13px;
+      padding: 6px 10px;
+      outline: none;
+      cursor: pointer;
+    }
+    .status-select:focus { border-color: var(--gold); }
+
+    .winner-select {
+      background: var(--black);
+      border: 1px solid rgba(255,215,0,0.3);
+      border-radius: 6px;
+      color: var(--gold);
+      font-family: var(--font-inter);
+      font-size: 13px;
+      padding: 6px 10px;
+      outline: none;
+      cursor: pointer;
+    }
+
+    /* ── TOAST ── */
+    #toast-container {
+      position: fixed;
+      bottom: 24px;
+      right: 24px;
+      z-index: 9999;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+    .toast {
+      padding: 12px 20px;
+      border-radius: 8px;
+      font-family: var(--font-inter);
+      font-size: 13px;
+      font-weight: 500;
+      color: var(--white);
+      animation: toast-in 0.3s ease-out;
+      max-width: 380px;
+      box-shadow: 0 8px 24px rgba(0,0,0,0.4);
+    }
+    .toast-success { background: #1a472a; border: 1px solid rgba(0,230,118,0.3); }
+    .toast-error { background: #4a1a1a; border: 1px solid rgba(227,30,36,0.3); }
+    .toast-info { background: #1a2a4a; border: 1px solid rgba(100,150,255,0.3); }
+
+    @keyframes toast-in {
+      from { transform: translateY(20px); opacity: 0; }
+      to { transform: translateY(0); opacity: 1; }
+    }
+
+    /* ── LOADING ── */
+    .loading-spinner {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 60px;
+      color: var(--gray-muted);
+      font-family: var(--font-barlow);
+      font-size: 18px;
+      gap: 12px;
+    }
+    .loading-spinner i { animation: spin 1s linear infinite; }
+    @keyframes spin { to { transform: rotate(360deg); } }
+
+    /* ── RESPONSIVE ── */
+    @media (max-width: 600px) {
+      .admin-header { padding: 12px 16px; flex-wrap: wrap; gap: 8px; }
+      .admin-header h1 { font-size: 1.1rem; }
+      .match-card { padding: 12px 14px; }
+      .teams-row { flex-wrap: wrap; }
+      .team-side { min-width: 120px; }
+      .score-input { width: 42px; height: 36px; font-size: 18px; }
+      .match-actions { flex-direction: column; align-items: stretch; }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- ═══ LOGIN SCREEN ═══ -->
+  <div id="login-screen">
+    <img src="PARLEY LOGO ISO.png" alt="Parley">
+    <h1>Admin Panel — Knockout 2026</h1>
+    <div class="login-box">
+      <input type="password" id="password-input" placeholder="Contraseña de administrador" autocomplete="off">
+      <button id="login-btn"><i class="fas fa-lock"></i>&nbsp; Ingresar</button>
+      <div id="login-error">Contraseña incorrecta</div>
+      <div id="admin-status" style="font-size:12px;color:var(--gray-muted);text-align:center;margin-top:8px;">
+        <i class="fas fa-spinner fa-spin"></i> Inicializando panel...
+      </div>
+    </div>
+  </div>
+
+  <!-- ═══ ADMIN PANEL ═══ -->
+  <div id="admin-panel">
+    <header class="admin-header">
+      <div class="left">
+        <img src="PARLEY LOGO ISO.png" alt="Parley">
+        <h1>Panel Admin — Eliminatorias</h1>
+      </div>
+      <div class="actions">
+        <button class="btn btn-outline btn-sm" id="btn-undo" title="Deshacer último resultado">
+          <i class="fas fa-undo"></i> Deshacer
+        </button>
+        <button class="btn btn-outline btn-sm" id="btn-refresh" title="Recargar datos">
+          <i class="fas fa-sync-alt"></i>
+        </button>
+        <button class="btn btn-outline btn-sm" id="btn-logout" title="Cerrar sesión">
+          <i class="fas fa-sign-out-alt"></i>
+        </button>
+      </div>
+    </header>
+
+    <div class="admin-body" id="matches-container">
+      <div class="loading-spinner">
+        <i class="fas fa-futbol fa-spin"></i> Cargando partidos...
+      </div>
+    </div>
+  </div>
+
+  <!-- ═══ TOAST CONTAINER ═══ -->
+  <div id="toast-container"></div>
+
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script src="admin.js"></script>
+</body>
+</html>
